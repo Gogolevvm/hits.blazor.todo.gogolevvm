@@ -2,6 +2,7 @@
 
 @rendermode InteractiveServer
 @inject IDataService data
+@inject NavigationManager navigator
 @attribute [Authorize]
 <PageTitle>Задачи</PageTitle>
 
@@ -16,6 +17,9 @@
 }
 else
 {
+    <div class="btn-group m-2">
+        <button class="btn btn-primary" @onclick="AddTask">Новая задача</button>
+    </div>
     <div class="card-group">
         @foreach (var task in tasks)
         {
@@ -26,6 +30,10 @@ else
                 <div class="card-body">
                     <p>@task.Description</p>
                     <p>@task.CreatedDate</p>
+                </div>
+                <div class="card-footer">
+                    <a class="btn btn-primary" href="tasks/@task.Id">Изменить</a>
+                    <button class="btn btn-primary" @onclick="async () => await DeleteTask(task.Id)">Удалить</button>
                 </div>
             </div>
         }
@@ -38,6 +46,19 @@ else
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-        tasks = await data.GetTaskItemsAsync();
+        tasks = await data.GetAllAsync();
     }
+
+    void AddTask()
+    {
+        navigator.NavigateTo("tasks/add");
+    }
+
+    async Task DeleteTask(int Id)
+    {
+        await data.DeleteAsync(Id);
+        tasks = await data.GetAllAsync();
+    }
+
+
 }
